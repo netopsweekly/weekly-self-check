@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; font-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>每週情資自檢｜Weekly Threat/Patch Self-Check — @netopsweekly</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --panel-alt: #f8fafc;
+      --border: #d8dde6;
+      --text: #1b2430;
+      --muted: #5a6577;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-bg: #eff6ff;
+      --accent-border: #bfdbfe;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --warn: #b45309;
+      --warn-bg: #fff7ed;
+      --warn-border: #fdba74;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --ok-border: #bbf7d0;
+      --info: #0369a1;
+      --info-bg: #f0f9ff;
+      --info-border: #bae6fd;
+      --code-bg: #f1f5f9;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-alt: #162033;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-hover: #93c5fd;
+      --accent-bg: #172554;
+      --accent-border: #1e3a8a;
+      --danger: #f87171;
+      --danger-bg: #450a0a;
+      --danger-border: #991b1b;
+      --warn: #fbbf24;
+      --warn-bg: #451a03;
+      --warn-border: #92400e;
+      --ok: #4ade80;
+      --ok-bg: #052e16;
+      --ok-border: #166534;
+      --info: #38bdf8;
+      --info-bg: #082f49;
+      --info-border: #075985;
+      --code-bg: #0f172a;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+    * { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: clip; }
+    body {
+      margin: 0;
+      padding: 18px 22px 40px;
+      font: 14px/1.55 system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+    .container { max-width: 1360px; margin: 0 auto; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Header */
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .hero { flex: 1 1 480px; min-width: 0; }
+    .brand {
+      margin: 0 0 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.03em;
+    }
+    h1 { margin: 0; font-size: 22px; line-height: 1.3; }
+    .sub { margin: 6px 0 0; color: var(--muted); font-size: 13.5px; max-width: 78ch; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Meta strip */
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 18px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      color: var(--text);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+    .meta-offline {
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    /* Buttons */
+    button, .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover, .btn:hover { background: var(--panel-alt); border-color: var(--accent); text-decoration: none; }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    [data-theme="dark"] .btn-primary { color: #0f172a; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #ffffff; }
+    [data-theme="dark"] .btn-primary:hover { color: #0f172a; }
+    .btn-sm { padding: 4px 10px; font-size: 12px; }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* Cards & Panels */
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-head h2 { margin: 0; font-size: 16px; }
+    .section-group {
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .section-group:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .group-title {
+      margin: 0 0 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .group-hint { font-size: 12px; color: var(--muted); font-weight: 400; }
+
+    /* Form Controls */
+    .opt-list { display: flex; flex-direction: column; gap: 6px; }
+    .opt-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 10px;
+    }
+    @media (max-width: 520px) {
+      .opt-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    label.opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 5px;
+    }
+    label.opt:hover { background: var(--panel-alt); }
+    label.opt input { margin-top: 3px; flex-shrink: 0; accent-color: var(--accent); }
+    .field-label { display: block; font-size: 12.5px; font-weight: 600; margin: 8px 0 4px; color: var(--muted); }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--panel-alt);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+    }
+    input[type="text"]:focus, textarea:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    textarea { min-height: 76px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+
+    /* Warning Box */
+    .redact-warn {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn);
+      font-size: 12.5px;
+    }
+    .redact-warn.visible { display: block; }
+
+    /* Summary Strip */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) {
+      .summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .stat-card {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-num { font-size: 22px; font-weight: 800; line-height: 1.2; margin-top: 2px; }
+    .stat-danger .stat-num { color: var(--danger); }
+    .stat-warn .stat-num { color: var(--warn); }
+    .stat-ok .stat-num { color: var(--ok); }
+    .stat-info .stat-num { color: var(--info); }
+
+    /* Result Cards */
+    .results-stack { display: flex; flex-direction: column; gap: 14px; }
+    .empty-state {
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: var(--panel-alt);
+    }
+    .result-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 14px 16px;
+      background: var(--panel);
+    }
+    .result-card.sev-danger { border-left-color: var(--danger); }
+    .result-card.sev-warn { border-left-color: var(--warn); }
+    .result-card.sev-ok { border-left-color: var(--ok); }
+    .result-card.sev-info { border-left-color: var(--info); }
+
+    .rc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .rc-title { margin: 0; font-size: 15.5px; font-weight: 700; }
+    .rc-id {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      margin-right: 6px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+    .badge-info { background: var(--info-bg); color: var(--info); border-color: var(--info-border); }
+
+    .rc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .rc-verdict {
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+    }
+    .sev-danger .rc-verdict { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+    .sev-warn .rc-verdict { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+    .sev-ok .rc-verdict { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+    .sev-info .rc-verdict { background: var(--info-bg); border-color: var(--info-border); color: var(--info); }
+
+    .rc-block { margin-top: 10px; font-size: 13px; }
+    .rc-block-title { font-weight: 700; font-size: 12.5px; color: var(--muted); margin: 0 0 4px; text-transform: none; }
+    .rc-list { margin: 4px 0 0; padding-left: 18px; }
+    .rc-list li { margin-bottom: 4px; }
+    .caution-box {
+      padding: 8px 11px;
+      border-radius: 6px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    .cmd-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+    .cmd-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 6px 9px;
+      border-radius: 6px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .cmd-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 600;
+      word-break: break-all;
+    }
+    .cmd-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .rc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .runbook-hint { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .copy-feedback { font-size: 12px; color: var(--ok); font-weight: 700; }
+
+    /* KEV Reference Card */
+    .kev-panel { margin-top: 18px; }
+    .kev-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    .kev-table th, .kev-table td {
+      text-align: left;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .kev-table th { background: var(--panel-alt); font-size: 12.5px; color: var(--muted); }
+    .kev-table th, .kev-table td.mono { white-space: nowrap; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    /* Post-action subtle subscription prompt */
+    .sub-prompt {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .sub-prompt.visible { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+    .sub-prompt a { font-weight: 600; }
+
+    /* Footer Disclaimer */
+    footer.disclaimer {
+      margin-top: 24px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    footer.disclaimer p { margin: 0 0 8px; }
+    footer.disclaimer p:last-child { margin-bottom: 0; }
+
+    /* Print */
+    @media print {
+      body { background: #ffffff; color: #000000; padding: 0; }
+      .no-print, .input-col, .top-actions, .rc-actions, .sub-prompt { display: none !important; }
+      .layout { display: block; }
+      .panel, .result-card, footer.disclaimer { box-shadow: none; border-color: #cbd5e1; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="top">
+      <div class="hero">
+        <p class="brand">@netopsweekly — 網管實戰週報工具箱</p>
+        <h1>每週情資自檢（Weekly Threat/Patch Self-Check）</h1>
+        <p class="sub">勾選環境使用的廠牌／產品並輸入版本，完全在本機瀏覽器比對本週已查證的一級原廠資安公告，產出唯讀自檢指令與 Markdown 稽核紀錄。</p>
+      </div>
+      <div class="top-actions no-print">
+        <button type="button" id="btn-export-md" class="btn-primary">匯出 Markdown 稽核檔</button>
+        <button type="button" id="btn-print">列印稽核紀錄</button>
+        <button type="button" id="btn-reset">重設全部</button>
+        <button type="button" id="btn-theme" aria-pressed="false">切換暗色模式</button>
+      </div>
+    </header>
+
+    <div class="meta-bar" role="status">
+      <span class="meta-pill">資料集週次：<span class="mono" id="meta-week">2026-12-21/2026-12-29</span></span>
+      <span class="meta-pill">一級來源核對日期：<span class="mono" id="meta-verified">2026-12-29</span></span>
+      <span class="meta-pill">收錄項目：D1～D6（6 筆已查證）</span>
+      <span class="meta-offline">● 純離線單檔運作（零連外請求、零上傳）</span>
+    </div>
+
+    <div class="layout">
+      <!-- Left Column: Inputs -->
+      <section class="panel input-col" aria-label="環境勾選與版本輸入">
+        <div class="panel-head">
+          <h2>1. 勾選環境與輸入版本</h2>
+          <span class="group-hint">即時本機比對</span>
+        </div>
+
+        <!-- Ivanti (D1) -->
+        <div class="section-group" id="group-ivanti">
+          <div class="group-title">
+            <span>Ivanti ITSM（D1 事件型）</span>
+            <span class="group-hint">不比對版本</span>
+          </div>
+          <div class="opt-list" role="radiogroup" aria-label="Ivanti ITSM 使用情境">
+            <label class="opt"><input type="radio" name="ivanti" value="none" checked> 未使用 Ivanti</label>
+            <label class="opt"><input type="radio" name="ivanti" value="cloud"> 使用 Ivanti ITSM 雲端（商業版）／ITAM</label>
+            <label class="opt"><input type="radio" name="ivanti" value="onprem"> 使用 Ivanti ITSM 地端版</label>
+            <label class="opt"><input type="radio" name="ivanti" value="fedramp"> 使用 Ivanti ITSM FedRAMP</label>
+            <label class="opt"><input type="radio" name="ivanti" value="other"> Ivanti 其他產品</label>
+          </div>
+        </div>
+
+        <!-- Microsoft Windows & Hyper-V (D2, D6) -->
+        <div class="section-group" id="group-windows">
+          <div class="group-title">
+            <span>Microsoft Windows / Hyper-V（D2、D6）</span>
+            <span class="group-hint">依產品名稱比對</span>
+          </div>
+          <div class="opt-grid" id="windows-products">
+            <label class="opt"><input type="checkbox" name="win_prod" value="Windows Server 2022"> Windows Server 2022</label>
+            <label class="opt"><input type="checkbox" name="win_prod" value="Windows Server 2022 Server Core"> Windows Server 2022 Server Core</label>
+            <label class="opt"><input type="checkbox" name="win_prod" value="Windows Server 2025"> Windows Server 2025</label>
+            <label class="opt"><input type="checkbox" name="win_prod" value="Windows Server 2025 Server Core"> Windows Server 2025 Server Core</label>
+            <label class="opt"><input type="checkbox" name="win_prod" value="Windows 11 23H2"> Windows 11 23H2</label>
+            <label class="opt"><input type="checkbox" name="win_prod" value="Windows 11 24H2"> Windows 11 24H2</label>
+            <label class="opt"><input type="checkbox" name="win_prod" value="Windows 11 25H2"> Windows 11 25H2</label>
+            <label class="opt"><input type="checkbox" name="win_prod" value="Windows 11 26H1"> Windows 11 26H1</label>
+            <label class="opt"><input type="checkbox" name="win_prod" value="Windows 11 26H2"> Windows 11 26H2</label>
+            <label class="opt"><input type="checkbox" name="win_prod" value="Windows Server 2019"> Windows Server 2019</label>
+            <label class="opt"><input type="checkbox" name="win_prod" value="Windows Server 2016"> Windows Server 2016</label>
+            <label class="opt"><input type="checkbox" name="win_prod" value="Windows 10"> Windows 10</label>
+          </div>
+          <label class="opt" style="margin-top:6px;">
+            <input type="checkbox" id="chk-hyperv"> 使用 Microsoft Hyper-V（D6 12 月更新中繼資料已知問題）
+          </label>
+          <label class="field-label" for="input-win-custom">其他 Windows 產品字串（選填，無法辨識將標示需人工確認）</label>
+          <input type="text" id="input-win-custom" placeholder="例如：Windows Server 2022 或其他版本說明">
+        </div>
+
+        <!-- Samba (D3) -->
+        <div class="section-group" id="group-samba">
+          <div class="group-title">
+            <span>Samba（D3 CVE-2026-126983）</span>
+            <span class="group-hint">分段數字比對</span>
+          </div>
+          <label class="field-label" for="input-samba">Samba 版本（輸入 4.x.y 或貼上 smbd -V 輸出）</label>
+          <input type="text" id="input-samba" placeholder="例如：4.23.13、4.24.10、Version 4.25.2">
+        </div>
+
+        <!-- Debian sudo (D4) -->
+        <div class="section-group" id="group-debian">
+          <div class="group-title">
+            <span>Debian 13 sudo（D4 DSA-6727-2）</span>
+            <span class="group-hint">回歸檢查</span>
+          </div>
+          <label class="opt">
+            <input type="checkbox" id="chk-debian13"> 使用 Debian 13 (trixie)
+          </label>
+          <label class="field-label" for="input-sudo">sudo 套件版本（例如 dpkg -l sudo 輸出）</label>
+          <input type="text" id="input-sudo" placeholder="例如：1.9.16p2-3+deb13u8 或 1.9.16p2-3+deb13u9">
+        </div>
+
+        <!-- Pasted redacted output -->
+        <div class="section-group" id="group-paste">
+          <div class="group-title">
+            <span>貼上去敏後的版本輸出（選填）</span>
+            <span class="group-hint">純本機正規表示式擷取</span>
+          </div>
+          <textarea id="input-paste" placeholder="可貼上已去敏的版本輸出（例如 smbd -V、dpkg -l sudo、Windows 版本名稱），工具只在本機擷取版本字串。"></textarea>
+          <div style="margin-top:6px; display:flex; gap:8px; align-items:center;">
+            <button type="button" id="btn-parse-paste" class="btn-sm">從貼上內容擷取版本</button>
+            <span id="paste-status" class="group-hint"></span>
+          </div>
+          <div id="redact-warn" class="redact-warn" role="alert">
+            偵測到輸入內容可能包含 IP 位址、帳號或金鑰字串。此工具不會上傳任何資料，但仍建議先使用
+            <a href="https://net-redact.pages.dev" target="_blank" rel="noopener">net-redact</a>
+            去敏後再貼上或匯出稽核紀錄。
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Results -->
+      <section class="results-col" aria-label="自檢結果">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>2. 本週自檢結果</h2>
+            <span class="group-hint" id="result-count-label">尚未勾選任何環境</span>
+          </div>
+
+          <div class="summary-strip" aria-label="判定摘要">
+            <div class="stat-card stat-danger">
+              <div class="stat-label">受影響／需立即處理</div>
+              <div class="stat-num" id="stat-affected">0</div>
+            </div>
+            <div class="stat-card stat-warn">
+              <div class="stat-label">預防／需人工確認</div>
+              <div class="stat-num" id="stat-manual">0</div>
+            </div>
+            <div class="stat-card stat-ok">
+              <div class="stat-label">已修正</div>
+              <div class="stat-num" id="stat-fixed">0</div>
+            </div>
+            <div class="stat-card stat-info">
+              <div class="stat-label">不在範圍／監控</div>
+              <div class="stat-num" id="stat-info">0</div>
+            </div>
+          </div>
+
+          <div id="results-container" class="results-stack"></div>
+
+          <!-- Low-intrusion static subscription prompt shown after copy or export -->
+          <div id="sub-prompt" class="sub-prompt" aria-live="polite">
+            <span>想每週一收到最新查證情資與離線自檢資料集？歡迎免費訂閱 <strong>@netopsweekly</strong>：</span>
+            <a href="https://netopsweekly.substack.com" target="_blank" rel="noopener">Substack</a>
+            <span>｜</span>
+            <a href="https://vocus.cc/salon/netopsweekly" target="_blank" rel="noopener">方格子 Vocus</a>
+          </div>
+        </div>
+
+        <!-- D5: CISA KEV Weekly Additions Reference -->
+        <div class="panel kev-panel" id="panel-d5">
+          <div class="panel-head">
+            <h2>D5｜本週 CISA KEV 新增參考清單（不做版本比對）</h2>
+            <span class="group-hint">核對日期：2026-12-29</span>
+          </div>
+          <p class="sub" style="margin-top:0; margin-bottom:8px;">以下為本週新增至 CISA Known Exploited Vulnerabilities 目錄的公開項目，供快速對照環境資產是否涵蓋相關產品。</p>
+          <table class="kev-table">
+            <thead>
+              <tr>
+                <th>CVE 編號</th>
+                <th>廠牌／產品</th>
+                <th>加入 KEV 日期</th>
+                <th>處理期限</th>
+              </tr>
+            </thead>
+            <tbody id="kev-tbody"></tbody>
+          </table>
+          <p style="margin:10px 0 0; font-size:12.5px; color:var(--muted);">
+            一級來源：<a href="https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json" target="_blank" rel="noopener">https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json</a>
+          </p>
+          <ul class="rc-list" id="kev-sources" style="margin:6px 0 0; font-size:12.5px;"></ul>
+        </div>
+      </section>
+    </div>
+
+    <footer class="disclaimer" id="footer-disclaimer">
+      <p id="disclaimer-zh">免責聲明：本文內容僅整理自公開官方資安公告與一般性系統維運實務，不代表任何公司、機關或雇主立場。文中提供之指令、設定與修補步驟僅供參考，實際執行前請務必先做好備份並在非正式環境驗證；因套用本文內容或環境差異所導致之系統異常、服務中斷或任何損失，作者概不負責，詳細修補資訊請以各原廠最新公告為準。</p>
+      <p id="disclaimer-en">Disclaimer: This tool only compiles publicly available official advisories and general network administration practice, and does not represent any employer or organization. Commands and steps are for reference only; validate them in a test environment and follow the vendor's official documentation.</p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const BT = String.fromCharCode(96);
+      const DISCLAIMER_ZH = "免責聲明：本文內容僅整理自公開官方資安公告與一般性系統維運實務，不代表任何公司、機關或雇主立場。文中提供之指令、設定與修補步驟僅供參考，實際執行前請務必先做好備份並在非正式環境驗證；因套用本文內容或環境差異所導致之系統異常、服務中斷或任何損失，作者概不負責，詳細修補資訊請以各原廠最新公告為準。";
+      const DISCLAIMER_EN = "This tool only compiles publicly available official advisories and general network administration practice, and does not represent any employer or organization. Commands and steps are for reference only; validate them in a test environment and follow the vendor's official documentation.";
+
+      const DATASET = {
+        dataset_week: "2026-12-21/2026-12-29",
+        verified_on: "2026-12-29",
+        items: {
+          D1: {
+            id: "D1",
+            type: "incident",
+            vendor: "Ivanti",
+            title: "Ivanti ITSM 雲端資安事件（事件型，無 CVE）",
+            advisory: "Ivanti Security Incident KB",
+            cve: [],
+            fixed: null,
+            fixed_note: "不適用（非漏洞公告；Ivanti 表示目前不認為使用了零時差漏洞，調查中）",
+            kev: null,
+            kb_note: "資料截至 2026-12-28 更新版本（Ivanti KB 最後修改 Dec 28, 2026；持續更新）",
+            rotation_priority: "輪替優先順序：先電子郵件與協作（如 Microsoft 365 / Graph）、身分與存取管理（IAM / Entra ID），其餘整合憑證依序輪替；服務恢復前須留意 Ivanti 官方通知。",
+            portal_checks: [
+              "Ivanti FAQ 17（入口網站檢查）：檢查 Entra ID 租用戶中為連接 Ivanti 與 Microsoft 365 建立的「應用程式註冊」與「企業應用程式」（含測試／預備環境），先以 Ivanti 搜尋並留意自訂服務台名稱。",
+              "Ivanti FAQ 18（入口網站檢查）：檢視上述應用程式自 2026-12-20 起的 Entra ID 服務主體登入紀錄與 Microsoft Graph 活動紀錄，留意非 Azure／非自家網路位址；AADSTS7000215 代表嘗試使用已輪替密碼；python-requests/2.31.0 本身非入侵指標。",
+              "Microsoft Defender XDR 進階搜捕（唯讀 KQL）：官方部落格提供 3 段查詢（需 Entra ID P2，時間條件改自 2026-12-17 起，單憑 IP 命中不能確認入侵）。",
+              "Ivanti FAQ 29（2026-12-28 更新新增）：Ivanti 無法為個別客戶提供自訂維護頁；服務暫停期間，所有受影響租戶顯示同一個標準維護頁。ITSM 與 ITAM 服務仍暫停，Ivanti 表示尚無預計復原時間。"
+            ],
+            readonly_checks: [],
+            sources: [
+              { label: "Ivanti 官方事件 KB（一級來源）", url: "https://hub.ivanti.com/s/article/Ivanti-IT-Service-Management-Security-Incident?language=en_US" },
+              { label: "Microsoft Security Blog（Storm-3429 / Defender XDR 進階搜捕查詢）", url: "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/" }
+            ],
+            verified_on: "2026-12-29",
+            runbook_template: null
+          },
+          D2: {
+            id: "D2",
+            type: "advisory_no_fix",
+            vendor: "Microsoft",
+            title: "Microsoft ADV260003：SMB AES-GMAC 簽章 nonce 重用",
+            advisory: "ADV260003",
+            cve: ["CVE-2026-126983"],
+            cvss: "7.4 (CVSS 3.1)",
+            products: [
+              "Windows Server 2022",
+              "Windows Server 2022 Server Core",
+              "Windows Server 2025",
+              "Windows Server 2025 Server Core",
+              "Windows 11 23H2",
+              "Windows 11 24H2",
+              "Windows 11 25H2",
+              "Windows 11 26H1",
+              "Windows 11 26H2"
+            ],
+            fixed: null,
+            fixed_note: "原廠尚未發布修補：Microsoft 正在開發安全更新，尚未發布",
+            condition_note: "只有協商 AES-GMAC 簽章的工作階段受影響；需要攻擊者能攔截 SMB 流量。",
+            exploitation_note: "利用狀態：待原廠確認。義大利國家網路安全署（ACN）於 2026-12-26 發布通報，標示偵測到 CVE-2026-126983 在野利用；Microsoft ADV260003 仍標示「已遭利用＝否」（Exploited: No），CISA KEV 未收錄。兩方說法不一，列為待原廠確認。",
+            kev: false,
+            workarounds: [
+              "選項 1 — 強制 SMB 加密：RDMA 系統只能用此選項；不支援 SMB 3.0 以上的舊用戶端無法連線。",
+              "選項 2 — 從 SigningAlgorithmOrder 移除 AES-GMAC：需重新開機；不可用於 SMB over RDMA（可能造成 Bug Check 0x27 RDR_FILE_SYSTEM）。",
+              "選項 3 — 停用 SMB Multichannel：多網卡與 RDMA 環境效能明顯下降，並停用 SMB Direct。",
+              "網路層防護：將 TCP 445 限制在可信任網段。"
+            ],
+            cautions: [
+              "重要警告：SMB over RDMA 系統只能使用「選項 1（強制 SMB 加密）」；選項 2 不可用於 SMB over RDMA，否則可能造成 Bug Check 0x27 (RDR_FILE_SYSTEM)。"
+            ],
+            readonly_checks: [
+              {
+                cmd: "Get-SmbServerNetworkInterface",
+                desc: "檢視 SMB 伺服器網路介面（含 RdmaCapable 欄位，判斷是否為 RDMA 介面）",
+                source: "https://learn.microsoft.com/en-us/powershell/module/smbshare/get-smbservernetworkinterface"
+              },
+              {
+                cmd: "Get-SmbServerConfiguration | Select EnableMultichannel",
+                desc: "檢視伺服器端是否啟用 SMB Multichannel",
+                source: "https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/manage-smb-multichannel"
+              },
+              {
+                cmd: "Get-SmbClientConfiguration | Select EnableMultichannel",
+                desc: "檢視用戶端是否啟用 SMB Multichannel",
+                source: "https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/manage-smb-multichannel"
+              },
+              {
+                cmd: "Get-SmbMultichannelConnection",
+                desc: "檢視目前 SMB Multichannel 連線",
+                source: "https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/manage-smb-multichannel"
+              },
+              {
+                cmd: "Get-SmbSession",
+                desc: "在 SMB 伺服器列出既有工作階段",
+                source: "https://msrc.microsoft.com/update-guide/vulnerability/ADV260003"
+              }
+            ],
+            sources: [
+              { label: "Microsoft MSRC ADV260003（一級來源）", url: "https://msrc.microsoft.com/update-guide/vulnerability/ADV260003" },
+              { label: "ACN 義大利國家網路安全署 CVE-2026-126983 在野利用通報（2026-12-26，一級來源）", url: "https://www.acn.gov.it/portale/w/rilevato-sfruttamento-attivo-in-rete-della-cve-2026-126983-presente-nel-protocollo-smb" }
+            ],
+            verified_on: "2026-12-29",
+            runbook_template: "windows",
+            runbook_hint: "請在 patch-runbook 勾選：Windows Server / IIS"
+          },
+          D3: {
+            id: "D3",
+            type: "advisory_with_fix",
+            vendor: "Samba",
+            title: "Samba SMB AES-128-GMAC 簽章漏洞",
+            advisory: "CVE-2026-126983",
+            cve: ["CVE-2026-126983"],
+            fixed: ["4.23.14", "4.24.10", "4.25.3"],
+            fixed_note: "官方修正版本：4.23.14、4.24.10、4.25.3",
+            upgrade_note: "建議直接升級至 12/17 最新安全版 4.23.15 / 4.24.11 / 4.25.4（併修其他 CVE）；CVE-2026-126983 的修正界線仍為 4.23.14 / 4.24.10 / 4.25.3。",
+            exploitation_note: "利用狀態：待原廠確認。義大利國家網路安全署（ACN）於 2026-12-26 發布通報，標示偵測到 CVE-2026-126983 在野利用；Microsoft ADV260003 仍標示「已遭利用＝否」（Exploited: No），CISA KEV 未收錄。兩方說法不一，列為待原廠確認。",
+            kev: false,
+            workarounds: [
+              "未修補版本官方 workaround：於 smb.conf 的 [global] 區段加入 server smb3 signing algorithms = -AES-128-GMAC 與 client smb3 signing algorithms = -AES-128-GMAC。"
+            ],
+            cautions: [
+              "升級注意事項：若設定只列出 AES-128-GMAC，更新後清單會變空，導致無法建立 SMB2/3 連線；Samba 建議移除該選項以使用預設值。"
+            ],
+            readonly_checks: [],
+            readonly_note: "官方公告未提供修補前版本查詢指令，不列 CLI。",
+            sources: [
+              { label: "Samba Security Advisory CVE-2026-126983（一級來源）", url: "https://www.samba.org/samba/security/CVE-2026-126983.html" },
+              { label: "Samba Release History（2026-12-17 安全版本 4.25.4 / 4.24.11 / 4.23.15，一級來源）", url: "https://www.samba.org/samba/history/" },
+              { label: "ACN 義大利國家網路安全署 CVE-2026-126983 在野利用通報（2026-12-26，一級來源）", url: "https://www.acn.gov.it/portale/w/rilevato-sfruttamento-attivo-in-rete-della-cve-2026-126983-presente-nel-protocollo-smb" }
+            ],
+            verified_on: "2026-12-29",
+            runbook_template: null,
+            runbook_hint: "patch-runbook 目前無 Linux/Samba 範本，可開啟後手動建立維護清單"
+          },
+          D4: {
+            id: "D4",
+            type: "known_issue_regression",
+            vendor: "Debian",
+            title: "Debian 13 sudo 回歸問題（DSA-6727-2）",
+            advisory: "DSA-6727-2",
+            cve: [],
+            fixed: ["1.9.16p2-3+deb13u9"],
+            fixed_note: "官方修正版本：1.9.16p2-3+deb13u9",
+            condition_note: "回歸條件：Debian 13（trixie）；已安裝 sudo 1.9.16p2-3+deb13u8；已安裝 libsss-sudo 且 sssd 未執行。",
+            symptom: "症狀：sudo: error initializing audit plugin sudoers_audit",
+            kev: false,
+            workarounds: [
+              "升級 sudo 套件至 1.9.16p2-3+deb13u9（DSA-6727-2）。"
+            ],
+            cautions: [
+              "若環境未安裝 libsss-sudo 或 sssd 正常執行，通常不會觸發此回歸，仍建議升級至 u9。"
+            ],
+            readonly_checks: [],
+            readonly_note: "Debian 官方公告未提供唯讀自檢指令，不列 CLI。",
+            sources: [
+              { label: "Debian DSA-6727-2（一級來源）", url: "https://lists.debian.org/debian-security-announce/2026/msg00654.html" },
+              { label: "Debian DSA-6727-1（相關前序公告）", url: "https://lists.debian.org/debian-security-announce/2026/msg00650.html" }
+            ],
+            verified_on: "2026-12-28",
+            runbook_template: null,
+            runbook_hint: "patch-runbook 目前無 Debian 範本，可開啟後手動建立維護清單"
+          },
+          D5: {
+            id: "D5",
+            type: "kev_list",
+            vendor: "CISA",
+            title: "CISA KEV 本週新增（清單型）",
+            entries: [
+              { cve: "CVE-2026-138442", product: "ServiceNow AI Platform", added: "2026-12-22", due: "2026-12-25" },
+              { cve: "CVE-2026-145459", product: "Apple iOS/iPadOS", added: "2026-12-22", due: "2026-12-25" },
+              { cve: "CVE-2026-156441、CVE-2026-156442", product: "Quantum CatDV", added: "2026-12-23", due: "2026-12-26" },
+              { cve: "CVE-2026-125615、CVE-2026-144980", product: "Six Apart Movable Type", added: "2026-12-23", due: "2026-12-26" },
+              { cve: "CVE-2026-152654", product: "SonicWall SMA1000 Appliances", added: "2026-12-28", due: "2026-12-31" },
+              { cve: "CVE-2026-139968", product: "Six Apart Movable Type", added: "2026-12-28", due: "2026-12-31" },
+              { cve: "CVE-2026-155261", product: "Rocket Software Rocket Terminal Emulator Web Edition（Rocket TE Web）", added: "2026-12-28", due: "2026-12-31" }
+            ],
+            sources: [
+              { label: "CISA KEV JSON Feed（一級來源）", url: "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json" },
+              { label: "SonicWall PSIRT SNWLID-2026-0024（CVE-2026-152654，一級來源）", url: "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024" },
+              { label: "Movable Type 9.3.3 發布公告（CVE-2026-139968，一級來源）", url: "https://movabletype.org/news/2026/12/mt-933-released.html" },
+              { label: "Rocket Software 社群公告：Rocket TE Web / WDM（CVE-2026-155261，一級來源）", url: "https://community.rocketsoftware.com/rocket-host-access-24/rocket-te-web-rte-web-and-rocket-web-deployment-manager-wdm-security-vulnerability-36712" }
+            ],
+            verified_on: "2026-12-29"
+          },
+          D6: {
+            id: "D6",
+            type: "known_issue_resolved",
+            vendor: "Microsoft",
+            title: "Microsoft Hyper-V：12 月安全更新未提供給 Hyper-V 系統（已修正）",
+            advisory: "CVE-2026-142748",
+            cve: ["CVE-2026-142748"],
+            fixed: ["2026-12-23 中繼資料已修正"],
+            fixed_note: "Microsoft 於 2026-12-23 已更新提供更新的中繼資料；已安裝 12 月安全更新者不必再做任何事；尚未安裝者依正常程序安裝。",
+            kev: false,
+            workarounds: [
+              "已安裝 12 月安全更新者：不需額外動作。",
+              "尚未安裝者：依正常 Windows Update / WSUS 程序重新檢查並安裝 12 月安全更新。"
+            ],
+            cautions: [],
+            readonly_checks: [],
+            sources: [
+              { label: "Microsoft MSRC CVE-2026-142748（一級來源）", url: "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748" }
+            ],
+            verified_on: "2026-12-28",
+            runbook_template: "windows",
+            runbook_hint: "請在 patch-runbook 勾選：Windows Server / IIS"
+          }
+        }
+      };
+
+      function cmpSemver(a, b) {
+        for (let i = 0; i < 3; i++) {
+          if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1;
+        }
+        return 0;
+      }
+
+      function parseSambaVersion(raw) {
+        const s = (raw || "").trim();
+        if (!s) return { empty: true };
+        const m = s.match(/(?:^|[^\d.])(\d+)\.(\d+)\.(\d+)(?=$|[^\d.])/);
+        if (!m) return { empty: false, valid: false, raw: s };
+        return {
+          empty: false,
+          valid: true,
+          raw: s,
+          parts: [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)],
+          normalized: m[1] + "." + m[2] + "." + m[3]
+        };
+      }
+
+      function evaluateSamba(raw) {
+        const parsed = parseSambaVersion(raw);
+        if (parsed.empty) return null;
+        if (!parsed.valid) {
+          return {
+            status: "manual",
+            badge: "需人工確認",
+            sev: "warn",
+            hit: true,
+            verdict: "無法解析 Samba 版本「" + parsed.raw + "」，請人工核對是否落在受影響區間（4.15.0 ≤ v < 4.23.14、4.24.0 ≤ v < 4.24.10、4.25.0 ≤ v < 4.25.3）。",
+            recommendedFix: "4.23.14 / 4.24.10 / 4.25.3"
+          };
+        }
+        const v = parsed.parts;
+        if (cmpSemver(v, [4, 15, 0]) < 0) {
+          return {
+            status: "out_of_scope",
+            badge: "不在範圍",
+            sev: "info",
+            hit: false,
+            verdict: "Samba " + parsed.normalized + " 低於 4.15.0，不在 CVE-2026-126983 影響範圍內。"
+          };
+        }
+        if (v[0] === 4 && v[1] <= 23) {
+          if (cmpSemver(v, [4, 23, 14]) < 0) {
+            return {
+              status: "affected",
+              badge: "受影響",
+              sev: "danger",
+              hit: true,
+              verdict: "受影響：Samba " + parsed.normalized + " 落在 4.15.0 ≤ v < 4.23.14 區間，請升級至修正版 4.23.14（或套用官方 workaround）。",
+              recommendedFix: "4.23.14"
+            };
+          }
+          return {
+            status: "fixed",
+            badge: "已修正",
+            sev: "ok",
+            hit: true,
+            verdict: "已修正：Samba " + parsed.normalized + " 已等於或高於 4.23 分支修正版 4.23.14。",
+            recommendedFix: "4.23.14"
+          };
+        }
+        if (v[0] === 4 && v[1] === 24) {
+          if (cmpSemver(v, [4, 24, 10]) < 0) {
+            return {
+              status: "affected",
+              badge: "受影響",
+              sev: "danger",
+              hit: true,
+              verdict: "受影響：Samba " + parsed.normalized + " 落在 4.24.0 ≤ v < 4.24.10 區間，請升級至修正版 4.24.10（或套用官方 workaround）。",
+              recommendedFix: "4.24.10"
+            };
+          }
+          return {
+            status: "fixed",
+            badge: "已修正",
+            sev: "ok",
+            hit: true,
+            verdict: "已修正：Samba " + parsed.normalized + " 已等於或高於 4.24 分支修正版 4.24.10。",
+            recommendedFix: "4.24.10"
+          };
+        }
+        if (v[0] === 4 && v[1] === 25) {
+          if (cmpSemver(v, [4, 25, 3]) < 0) {
+            return {
+              status: "affected",
+              badge: "受影響",
+              sev: "danger",
+              hit: true,
+              verdict: "受影響：Samba " + parsed.normalized + " 落在 4.25.0 ≤ v < 4.25.3 區間，請升級至修正版 4.25.3（或套用官方 workaround）。",
+              recommendedFix: "4.25.3"
+            };
+          }
+          return {
+            status: "fixed",
+            badge: "已修正",
+            sev: "ok",
+            hit: true,
+            verdict: "已修正：Samba " + parsed.normalized + " 已等於或高於 4.25 分支修正版 4.25.3。",
+            recommendedFix: "4.25.3"
+          };
+        }
+        if (v[0] === 4 && v[1] > 25) {
+          return {
+            status: "fixed",
+            badge: "已修正",
+            sev: "ok",
+            hit: true,
+            verdict: "已修正：Samba " + parsed.normalized + " 高於已知受影響分支，請仍以原廠公告確認。",
+            recommendedFix: "4.25.3"
+          };
+        }
+        return {
+          status: "manual",
+          badge: "需人工確認",
+          sev: "warn",
+          hit: true,
+          verdict: "需人工確認：Samba " + parsed.normalized + " 超出本週規則涵蓋範圍，請核對原廠公告。"
+        };
+      }
+
+      function evaluateDebianSudo(isDebian13, rawSudo) {
+        const s = (rawSudo || "").trim();
+        if (!isDebian13 && !s) return null;
+        const m = s.match(/1\.9\.16p2-3\+deb13u(\d+)/i);
+        if (m) {
+          const rev = parseInt(m[1], 10);
+          if (rev === 8) {
+            return {
+              status: "affected",
+              badge: "受影響",
+              sev: "danger",
+              verdict: "可能受回歸影響：偵測到 sudo 1.9.16p2-3+deb13u8。若同時安裝 libsss-sudo 且 sssd 未執行，將觸發 sudoers_audit 初始化錯誤，請升級至修正版 1.9.16p2-3+deb13u9（u9）。"
+            };
+          }
+          if (rev >= 9) {
+            return {
+              status: "fixed",
+              badge: "已修正",
+              sev: "ok",
+              verdict: "已修正：偵測到 sudo 1.9.16p2-3+deb13u" + rev + "，已包含 DSA-6727-2 修正（1.9.16p2-3+deb13u9 以上）。"
+            };
+          }
+          return {
+            status: "manual",
+            badge: "需人工確認",
+            sev: "warn",
+            verdict: "需人工確認：偵測到 sudo 1.9.16p2-3+deb13u" + rev + "（低於 u8），建議確認 DSA-6727-1 / DSA-6727-2 安全修補並直接升級至 1.9.16p2-3+deb13u9。"
+          };
+        }
+        return {
+          status: "manual",
+          badge: "需人工確認",
+          sev: "warn",
+          verdict: "需人工確認：已勾選 Debian 13 或輸入「" + (s || "未填版本") + "」，請確認 sudo 套件版本是否為 1.9.16p2-3+deb13u8（受影響）或 1.9.16p2-3+deb13u9 以上（已修正）。"
+        };
+      }
+
+      function detectSensitive(text) {
+        if (!text) return false;
+        const ipv4 = /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/;
+        const email = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+        const secret = /(?:-----BEGIN\s+[A-Z ]+-----|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|(?:password|passwd|secret|token|apikey)\s*[:=]\s*\S+)/i;
+        return ipv4.test(text) || email.test(text) || secret.test(text);
+      }
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showSubPrompt() {
+        const el = document.getElementById("sub-prompt");
+        if (el) el.classList.add("visible");
+      }
+
+      function getState() {
+        const ivantiRadio = document.querySelector('input[name="ivanti"]:checked');
+        const ivanti = ivantiRadio ? ivantiRadio.value : "none";
+        const winChecked = Array.from(document.querySelectorAll('input[name="win_prod"]:checked')).map(function (el) {
+          return el.value;
+        });
+        const winCustom = document.getElementById("input-win-custom").value.trim();
+        const hyperv = document.getElementById("chk-hyperv").checked;
+        const samba = document.getElementById("input-samba").value.trim();
+        const debian13 = document.getElementById("chk-debian13").checked;
+        const sudoVer = document.getElementById("input-sudo").value.trim();
+        const paste = document.getElementById("input-paste").value;
+        return { ivanti, winChecked, winCustom, hyperv, samba, debian13, sudoVer, paste };
+      }
+
+      function evaluateAll(state) {
+        const results = [];
+
+        // D1: Ivanti ITSM
+        if (state.ivanti && state.ivanti !== "none") {
+          const d1 = DATASET.items.D1;
+          let badge = "", sev = "info", verdict = "", extraNotes = [];
+          if (state.ivanti === "cloud") {
+            badge = "需立即處理";
+            sev = "danger";
+            verdict = "需立即處理：Ivanti 建議將存放在 ITSM 的整合憑證視為已外洩並輪替（適用所有 ITSM 商業版客戶）。";
+            extraNotes.push(d1.rotation_priority);
+          } else if (state.ivanti === "onprem") {
+            badge = "預防措施";
+            sev = "warn";
+            verdict = "預防措施：Ivanti 建議暫停 Anonymous User 功能；如發現可疑流量請進行威脅狩獵。";
+          } else if (state.ivanti === "fedramp") {
+            badge = "持續監控";
+            sev = "info";
+            verdict = "Ivanti 表示未下線，目前未見受影響，持續監控。";
+          } else if (state.ivanti === "other") {
+            badge = "持續監控";
+            sev = "info";
+            verdict = "Ivanti 表示 ITSM 為獨立雲端環境，程式碼庫不與其他 Ivanti 產品共用；調查仍在進行。";
+          }
+          results.push({
+            item: d1,
+            badge: badge,
+            sev: sev,
+            verdict: verdict,
+            extraNotes: extraNotes,
+            showCveFix: false
+          });
+        }
+
+        // D2: Microsoft ADV260003
+        const d2 = DATASET.items.D2;
+        const matchedWin = state.winChecked.filter(function (p) {
+          return d2.products.indexOf(p) !== -1;
+        });
+        let customWinHit = null;
+        if (state.winCustom) {
+          const found = d2.products.find(function (p) {
+            return state.winCustom.toLowerCase().indexOf(p.toLowerCase()) !== -1;
+          });
+          if (found) {
+            if (matchedWin.indexOf(found) === -1) matchedWin.push(found);
+          } else {
+            customWinHit = state.winCustom;
+          }
+        }
+        if (matchedWin.length > 0) {
+          results.push({
+            item: d2,
+            badge: "受影響",
+            sev: "danger",
+            verdict: "受影響（命中產品：" + matchedWin.join("、") + "）：原廠尚未發布修補，請先檢視是否為 SMB over RDMA 環境並選擇對應官方緩解方案。",
+            extraNotes: [d2.condition_note],
+            matchedProducts: matchedWin,
+            showCveFix: true
+          });
+        } else if (customWinHit) {
+          results.push({
+            item: d2,
+            badge: "需人工確認",
+            sev: "warn",
+            verdict: "需人工確認：輸入的 Windows 產品字串「" + customWinHit + "」無法直接對應 MSRC 清單，請人工核對 ADV260003 受影響產品清單。",
+            extraNotes: [d2.condition_note],
+            showCveFix: true
+          });
+        }
+
+        // D3: Samba
+        const sambaEval = evaluateSamba(state.samba);
+        if (sambaEval && sambaEval.hit !== false) {
+          const d3 = DATASET.items.D3;
+          results.push({
+            item: d3,
+            badge: sambaEval.badge,
+            sev: sambaEval.sev,
+            verdict: sambaEval.verdict,
+            recommendedFix: sambaEval.recommendedFix || null,
+            extraNotes: [],
+            showCveFix: true
+          });
+        }
+
+        // D4: Debian sudo
+        const debEval = evaluateDebianSudo(state.debian13, state.sudoVer);
+        if (debEval) {
+          const d4 = DATASET.items.D4;
+          results.push({
+            item: d4,
+            badge: debEval.badge,
+            sev: debEval.sev,
+            verdict: debEval.verdict,
+            extraNotes: [d4.condition_note, d4.symptom],
+            showCveFix: true
+          });
+        }
+
+        // D6: Hyper-V
+        if (state.hyperv) {
+          const d6 = DATASET.items.D6;
+          results.push({
+            item: d6,
+            badge: "已修正",
+            sev: "ok",
+            verdict: "已修正：Microsoft 12/23 已更新提供更新的中繼資料；已安裝 12 月安全更新者不必再做任何事；尚未安裝者依正常程序安裝。",
+            extraNotes: [],
+            showCveFix: true
+          });
+        }
+
+        return results;
+      }
+
+      function renderKevTable() {
+        const tbody = document.getElementById("kev-tbody");
+        tbody.innerHTML = DATASET.items.D5.entries.map(function (e) {
+          return '<tr><td class="mono">' + esc(e.cve) + '</td><td>' + esc(e.product) + '</td><td class="mono">' + esc(e.added) + '</td><td class="mono">' + esc(e.due || "—") + '</td></tr>';
+        }).join("");
+        const srcList = document.getElementById("kev-sources");
+        if (srcList) {
+          srcList.innerHTML = DATASET.items.D5.sources.slice(1).map(function (s) {
+            return '<li>' + esc(s.label) + '：<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.url) + '</a></li>';
+          }).join("");
+        }
+      }
+
+      function copyTextToClipboard(text, feedbackEl) {
+        function onDone() {
+          if (feedbackEl) {
+            feedbackEl.textContent = "已複製到剪貼簿";
+            setTimeout(function () { feedbackEl.textContent = ""; }, 2600);
+          }
+          showSubPrompt();
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(onDone, function () {
+            fallbackCopy(text);
+            onDone();
+          });
+        } else {
+          fallbackCopy(text);
+          onDone();
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      let lastEvaluated = [];
+
+      function render() {
+        const state = getState();
+        const combinedSensitive = [state.winCustom, state.samba, state.sudoVer, state.paste].join("\n");
+        document.getElementById("redact-warn").classList.toggle("visible", detectSensitive(combinedSensitive));
+
+        const results = evaluateAll(state);
+        lastEvaluated = results;
+
+        let cDanger = 0, cWarn = 0, cOk = 0, cInfo = 0;
+        results.forEach(function (r) {
+          if (r.sev === "danger") cDanger++;
+          else if (r.sev === "warn") cWarn++;
+          else if (r.sev === "ok") cOk++;
+          else cInfo++;
+        });
+        document.getElementById("stat-affected").textContent = String(cDanger);
+        document.getElementById("stat-manual").textContent = String(cWarn);
+        document.getElementById("stat-fixed").textContent = String(cOk);
+        document.getElementById("stat-info").textContent = String(cInfo);
+
+        const labelEl = document.getElementById("result-count-label");
+        if (results.length === 0) {
+          labelEl.textContent = "目前無命中項目";
+        } else {
+          labelEl.textContent = "共命中 " + results.length + " 筆項目";
+        }
+
+        const container = document.getElementById("results-container");
+        if (results.length === 0) {
+          container.innerHTML = '<div class="empty-state">尚未命中本週受影響或需確認項目。請於左側勾選環境產品或輸入版本號進行比對。</div>';
+          return;
+        }
+
+        container.innerHTML = results.map(function (r, idx) {
+          const it = r.item;
+          const badgeCls = "badge badge-" + r.sev;
+          const metaParts = [];
+          if (it.advisory) metaParts.push("公告：" + esc(it.advisory));
+          if (it.cve && it.cve.length > 0) metaParts.push("CVE：" + esc(it.cve.join("、")));
+          if (it.cvss) metaParts.push("CVSS：" + esc(it.cvss));
+          if (it.kev === false) metaParts.push("CISA KEV：否");
+          metaParts.push("核對日期：" + esc(it.verified_on));
+          if (it.kb_note) metaParts.push(esc(it.kb_note));
+
+          const htmlParts = [];
+          htmlParts.push('<article class="result-card sev-' + r.sev + '" data-item-id="' + esc(it.id) + '">');
+          htmlParts.push('<div class="rc-head">');
+          htmlParts.push('<h3 class="rc-title"><span class="rc-id">' + esc(it.id) + '</span>' + esc(it.title) + '</h3>');
+          htmlParts.push('<span class="' + badgeCls + '">' + esc(r.badge) + '</span>');
+          htmlParts.push('</div>');
+          htmlParts.push('<div class="rc-meta">' + metaParts.map(function (p) { return '<span>' + p + '</span>'; }).join('') + '</div>');
+          htmlParts.push('<div class="rc-verdict">' + esc(r.verdict) + '</div>');
+          if (it.exploitation_note) {
+            htmlParts.push('<div class="caution-box exploit-status">' + esc(it.exploitation_note) + '</div>');
+          }
+
+          if (it.type === "incident") {
+            htmlParts.push('<div class="rc-block"><div class="rc-block-title">狀態說明</div><div>' + esc(it.fixed_note) + '</div></div>');
+          } else {
+            const fixText = r.recommendedFix
+              ? "官方修正版本：" + r.recommendedFix + "（全分支：" + it.fixed.join("、") + "）"
+              : it.fixed_note;
+            htmlParts.push('<div class="rc-block"><div class="rc-block-title">官方修補狀態</div><div>' + esc(fixText) + '</div>' +
+              (it.upgrade_note ? '<div class="upgrade-note" style="margin-top:4px;">' + esc(it.upgrade_note) + '</div>' : '') +
+              '</div>');
+          }
+
+          if (r.extraNotes && r.extraNotes.length > 0) {
+            htmlParts.push('<div class="rc-block"><div class="rc-block-title">條件與補充說明</div><ul class="rc-list">' +
+              r.extraNotes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') +
+              '</ul></div>');
+          }
+
+          if (it.cautions && it.cautions.length > 0) {
+            htmlParts.push('<div class="caution-box">' + it.cautions.map(function (c) { return '<div>' + esc(c) + '</div>'; }).join('') + '</div>');
+          }
+
+          if (it.workarounds && it.workarounds.length > 0) {
+            htmlParts.push('<div class="rc-block"><div class="rc-block-title">官方緩解／處置建議</div><ul class="rc-list">' +
+              it.workarounds.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') +
+              '</ul></div>');
+          }
+
+          if (it.portal_checks && it.portal_checks.length > 0) {
+            htmlParts.push('<div class="rc-block"><div class="rc-block-title">官方入口網站唯讀檢查（不列 CLI）</div><ul class="rc-list">' +
+              it.portal_checks.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') +
+              '</ul></div>');
+          }
+
+          if (it.readonly_checks && it.readonly_checks.length > 0) {
+            htmlParts.push('<div class="rc-block"><div class="rc-block-title">官方唯讀自檢指令（附官方出處）</div><div class="cmd-list">');
+            it.readonly_checks.forEach(function (ck) {
+              htmlParts.push(
+                '<div class="cmd-row"><div><div class="cmd-code">' + esc(ck.cmd) + '</div>' +
+                '<div class="cmd-meta">' + esc(ck.desc) + '</div></div>' +
+                '<a href="' + esc(ck.source) + '" target="_blank" rel="noopener">官方出處 ↗</a></div>'
+              );
+            });
+            htmlParts.push('</div></div>');
+          } else if (it.readonly_note) {
+            htmlParts.push('<div class="rc-block"><div class="rc-block-title">唯讀自檢指令</div><div class="group-hint">' + esc(it.readonly_note) + '</div></div>');
+          }
+
+          htmlParts.push('<div class="rc-block"><div class="rc-block-title">一級來源連結</div><ul class="rc-list">' +
+            it.sources.map(function (s) {
+              return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label) + '</a> <span class="mono" style="font-size:12px;color:var(--muted);">(' + esc(s.url) + ')</span></li>';
+            }).join('') +
+            '</ul></div>');
+
+          const hasCmds = it.readonly_checks && it.readonly_checks.length > 0;
+          const hasRunbook = Boolean(it.runbook_hint);
+          if (hasCmds || hasRunbook) {
+            htmlParts.push('<div class="rc-actions no-print">');
+            if (hasCmds) {
+              htmlParts.push('<button type="button" class="btn-sm btn-copy-cmds" data-idx="' + idx + '">複製唯讀自檢指令</button>');
+              htmlParts.push('<span class="copy-feedback" id="copy-fb-' + idx + '"></span>');
+            }
+            if (hasRunbook) {
+              htmlParts.push('<a class="btn btn-sm btn-runbook" href="https://patch-runbook.pages.dev" target="_blank" rel="noopener">開啟 patch-runbook ↗</a>');
+              htmlParts.push('<span class="runbook-hint">' + esc(it.runbook_hint) + '</span>');
+            }
+            htmlParts.push('</div>');
+          }
+
+          htmlParts.push('</article>');
+          return htmlParts.join('');
+        }).join('');
+
+        container.querySelectorAll(".btn-copy-cmds").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const idx = parseInt(btn.getAttribute("data-idx"), 10);
+            const r = lastEvaluated[idx];
+            if (!r || !r.item.readonly_checks || r.item.readonly_checks.length === 0) return;
+            const text = r.item.readonly_checks.map(function (c) { return c.cmd; }).join("\n");
+            window.__lastCopiedCommands = text;
+            const fb = document.getElementById("copy-fb-" + idx);
+            copyTextToClipboard(text, fb);
+          });
+        });
+      }
+
+      function buildMarkdown() {
+        const state = getState();
+        const results = evaluateAll(state);
+        const now = new Date();
+        const pad = function (n) { return String(n).padStart(2, "0"); };
+        const localTime = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + " " +
+          pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+
+        const ivantiMap = {
+          none: "未使用 Ivanti",
+          cloud: "使用 Ivanti ITSM 雲端（商業版）／ITAM",
+          onprem: "使用 Ivanti ITSM 地端版",
+          fedramp: "使用 Ivanti ITSM FedRAMP",
+          other: "Ivanti 其他產品"
+        };
+
+        const lines = [];
+        lines.push("# 每週情資自檢稽核紀錄（@netopsweekly）");
+        lines.push("");
+        lines.push("- 產生時間（本機）：" + localTime);
+        lines.push("- 資料集週次：" + DATASET.dataset_week);
+        lines.push("- 一級來源核對日期：" + DATASET.verified_on);
+        lines.push("");
+        lines.push("## 使用者勾選與輸入");
+        lines.push("- Ivanti ITSM：" + (ivantiMap[state.ivanti] || state.ivanti));
+        lines.push("- Microsoft Windows：" + (state.winChecked.length > 0 ? state.winChecked.join("、") : "（未勾選）"));
+        if (state.winCustom) lines.push("- 其他 Windows 字串：" + state.winCustom);
+        lines.push("- Microsoft Hyper-V：" + (state.hyperv ? "是" : "否"));
+        lines.push("- Samba 版本：" + (state.samba || "（未輸入）"));
+        lines.push("- Debian 13 (trixie)：" + (state.debian13 ? "是" : "否"));
+        lines.push("- Debian sudo 版本：" + (state.sudoVer || "（未輸入）"));
+        lines.push("");
+        lines.push("## 命中項目與判定結果");
+        lines.push("");
+
+        if (results.length === 0) {
+          lines.push("目前無命中項目。");
+          lines.push("");
+        } else {
+          results.forEach(function (r) {
+            const it = r.item;
+            lines.push("### " + it.id + "｜" + it.title);
+            lines.push("- 判定結果：**" + r.badge + "**");
+            lines.push("- 判定說明：" + r.verdict);
+            if (it.cve && it.cve.length > 0) lines.push("- CVE：" + it.cve.join("、"));
+            if (it.advisory) lines.push("- 公告編號：" + it.advisory);
+            if (it.type === "incident") {
+              lines.push("- 狀態說明：" + it.fixed_note);
+            } else {
+              const fixText = r.recommendedFix
+                ? "官方修正版本：" + r.recommendedFix + "（全分支：" + it.fixed.join("、") + "）"
+                : it.fixed_note;
+              lines.push("- 修補狀態：" + fixText);
+            }
+            lines.push("- 核對日期：" + it.verified_on);
+            if (it.kb_note) lines.push("- KB 資料狀態：" + it.kb_note);
+            if (it.kev === false) lines.push("- CISA KEV：否");
+            if (it.exploitation_note) lines.push("- " + it.exploitation_note);
+            if (it.upgrade_note) lines.push("- 建議升級：" + it.upgrade_note);
+            if (r.extraNotes && r.extraNotes.length > 0) {
+              lines.push("- 條件與補充：");
+              r.extraNotes.forEach(function (n) { lines.push("  - " + n); });
+            }
+            if (it.cautions && it.cautions.length > 0) {
+              lines.push("- 注意事項：");
+              it.cautions.forEach(function (c) { lines.push("  - " + c); });
+            }
+            if (it.workarounds && it.workarounds.length > 0) {
+              lines.push("- 官方緩解／處置建議：");
+              it.workarounds.forEach(function (w) { lines.push("  - " + w); });
+            }
+            if (it.portal_checks && it.portal_checks.length > 0) {
+              lines.push("- 官方入口網站唯讀檢查（不列 CLI）：");
+              it.portal_checks.forEach(function (p) { lines.push("  - " + p); });
+            }
+            if (it.readonly_checks && it.readonly_checks.length > 0) {
+              lines.push("- 官方唯讀自檢指令：");
+              it.readonly_checks.forEach(function (ck) {
+                lines.push("  - " + BT + ck.cmd + BT + " — " + ck.desc + "（出處：" + ck.source + "）");
+              });
+            }
+            lines.push("- 一級來源：");
+            it.sources.forEach(function (s) {
+              lines.push("  - " + s.label + "：" + s.url);
+            });
+            lines.push("");
+          });
+        }
+
+        lines.push("## D5｜本週 CISA KEV 新增參考清單（核對日期：" + DATASET.verified_on + "）");
+        lines.push("");
+        DATASET.items.D5.entries.forEach(function (e) {
+          lines.push("- " + e.cve + "（" + e.product + "，加入 KEV：" + e.added + "，處理期限：" + (e.due || "—") + "）");
+        });
+        lines.push("- 一級來源：");
+        DATASET.items.D5.sources.forEach(function (s) {
+          lines.push("  - " + s.label + "：" + s.url);
+        });
+        lines.push("");
+        lines.push("---");
+        lines.push("");
+        lines.push(DISCLAIMER_ZH);
+        lines.push("");
+        lines.push("Disclaimer: " + DISCLAIMER_EN);
+        lines.push("");
+        return lines.join("\n");
+      }
+
+      function exportMarkdown() {
+        const md = buildMarkdown();
+        window.__lastExportedMarkdown = md;
+        const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "weekly-self-check-2026-12-29.md";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showSubPrompt();
+      }
+
+      function parsePastedOutput() {
+        const raw = document.getElementById("input-paste").value;
+        const statusEl = document.getElementById("paste-status");
+        if (!raw.trim()) {
+          statusEl.textContent = "請先貼上版本輸出內容";
+          return;
+        }
+        const extracted = [];
+
+        const sambaMatch = raw.match(/(?:samba|smbd|Version)\s*[:=]?\s*(4\.\d+\.\d+)/i);
+        if (sambaMatch) {
+          document.getElementById("input-samba").value = sambaMatch[1];
+          extracted.push("Samba " + sambaMatch[1]);
+        }
+
+        const sudoMatch = raw.match(/(1\.9\.16p2-3\+deb13u\d+)/i);
+        if (sudoMatch) {
+          document.getElementById("chk-debian13").checked = true;
+          document.getElementById("input-sudo").value = sudoMatch[1];
+          extracted.push("Debian 13 sudo " + sudoMatch[1]);
+        }
+
+        DATASET.items.D2.products.forEach(function (prod) {
+          if (raw.toLowerCase().indexOf(prod.toLowerCase()) !== -1) {
+            const cb = document.querySelector('input[name="win_prod"][value="' + prod + '"]');
+            if (cb) {
+              cb.checked = true;
+              extracted.push(prod);
+            }
+          }
+        });
+
+        statusEl.textContent = extracted.length > 0
+          ? "已擷取：" + extracted.join("、")
+          : "未偵測到可自動帶入的 Samba / Debian sudo / Windows 版本字串";
+        render();
+      }
+
+      function resetAll() {
+        const noneRadio = document.querySelector('input[name="ivanti"][value="none"]');
+        if (noneRadio) noneRadio.checked = true;
+        document.querySelectorAll('input[name="win_prod"]').forEach(function (cb) { cb.checked = false; });
+        document.getElementById("chk-hyperv").checked = false;
+        document.getElementById("input-win-custom").value = "";
+        document.getElementById("input-samba").value = "";
+        document.getElementById("chk-debian13").checked = false;
+        document.getElementById("input-sudo").value = "";
+        document.getElementById("input-paste").value = "";
+        document.getElementById("paste-status").textContent = "";
+        document.getElementById("sub-prompt").classList.remove("visible");
+        render();
+      }
+
+      function toggleTheme() {
+        const root = document.documentElement;
+        const isDark = root.getAttribute("data-theme") === "dark";
+        const next = isDark ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        const btn = document.getElementById("btn-theme");
+        btn.setAttribute("aria-pressed", next === "dark" ? "true" : "false");
+        btn.textContent = next === "dark" ? "切換亮色模式" : "切換暗色模式";
+      }
+
+      document.querySelectorAll('input[name="ivanti"], input[name="win_prod"], #chk-hyperv, #chk-debian13').forEach(function (el) {
+        el.addEventListener("change", render);
+      });
+      ["input-win-custom", "input-samba", "input-sudo", "input-paste"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", render);
+      });
+      document.getElementById("btn-parse-paste").addEventListener("click", parsePastedOutput);
+      document.getElementById("btn-export-md").addEventListener("click", exportMarkdown);
+      document.getElementById("btn-print").addEventListener("click", function () { window.print(); });
+      document.getElementById("btn-reset").addEventListener("click", resetAll);
+      document.getElementById("btn-theme").addEventListener("click", toggleTheme);
+
+      renderKevTable();
+      render();
+    })();
+  </script>
+</body>
+</html>
