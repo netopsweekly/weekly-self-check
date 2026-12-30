@@ -413,6 +413,7 @@
     }
     .sub-prompt.visible { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
     .sub-prompt a { font-weight: 600; }
+    .sub-prompt a[hidden], .sub-prompt [hidden] { display: none !important; }
 
     /* Footer Disclaimer */
     footer.disclaimer {
@@ -606,10 +607,9 @@
 
           <!-- Low-intrusion static subscription prompt shown after copy or export -->
           <div id="sub-prompt" class="sub-prompt" aria-live="polite">
-            <span><span data-i18n="sub_before">想每週一收到最新查證情資與離線自檢資料集？歡迎免費訂閱 </span><strong>@netopsweekly</strong><span data-i18n="sub_after">：</span></span>
-            <a href="https://netopsweekly.substack.com" target="_blank" rel="noopener">Substack</a>
-            <span data-i18n="sub_sep">｜</span>
-            <a href="https://vocus.cc/salon/netopsweekly" target="_blank" rel="noopener"><span data-i18n="vocus">方格子 Vocus</span></a>
+            <span><span data-i18n="sub_before">想每週二收到最新查證情資與離線自檢資料集？歡迎免費訂閱 </span><strong>@netopsweekly</strong><span data-i18n="sub_after">：</span></span>
+            <a id="sub-link-en" href="https://netopsweekly.substack.com" target="_blank" rel="noopener" hidden>Substack</a>
+            <a id="sub-link-zh" href="https://vocus.cc/salon/netopsweekly" target="_blank" rel="noopener"><span data-i18n="vocus">方格子中文沙龍</span></a>
           </div>
         </div>
 
@@ -914,10 +914,10 @@
           stat_manual: "預防／需人工確認",
           stat_fixed: "已修正",
           stat_info: "不在範圍／監控",
-          sub_before: "想每週一收到最新查證情資與離線自檢資料集？歡迎免費訂閱 ",
+          sub_before: "想每週二收到最新查證情資與離線自檢資料集？歡迎免費訂閱 ",
           sub_after: "：",
           sub_sep: "｜",
-          vocus: "方格子 Vocus",
+          vocus: "方格子中文沙龍",
           d5_title: "D5｜本週 CISA KEV 新增參考清單（不做版本比對）",
           d5_verified: "核對日期：2026-12-29",
           d5_desc: "以下為本週新增至 CISA Known Exploited Vulnerabilities 目錄的公開項目，供快速對照環境資產是否涵蓋相關產品。",
@@ -978,7 +978,7 @@
           stat_manual: "Precaution / manual review",
           stat_fixed: "Fixed",
           stat_info: "Out of scope / monitor",
-          sub_before: "Want the latest verified advisories and the offline self-check dataset every Monday? Subscribe to ",
+          sub_before: "Want the latest verified advisories and the offline self-check dataset every Tuesday? Subscribe to ",
           sub_after: " for free:",
           sub_sep: "|",
           vocus: "Vocus",
@@ -1170,6 +1170,11 @@
           de.textContent = "Disclaimer: " + DISCLAIMER_EN;
         }
         renderPasteStatus();
+        // Subscription CTA follows the UI language: zh-TW -> 方格子中文沙龍 only, en -> Substack only.
+        const subEn = document.getElementById("sub-link-en");
+        const subZh = document.getElementById("sub-link-zh");
+        if (subEn) subEn.hidden = !isEn();
+        if (subZh) subZh.hidden = isEn();
       }
 
       function setLanguage(next, updateUrl) {
